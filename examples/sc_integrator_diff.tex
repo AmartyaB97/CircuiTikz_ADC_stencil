@@ -14,72 +14,72 @@
     adc line/.style={draw=black, line width=1.05pt},
     adc wire/.style={draw=black, line width=1.05pt},
 ]
-    % Differential input ports (standardized +/-0.25 cm or symmetric pitch)
-    \pic (vinp) at (-1.80,  0.50) {ioport={$V_{\mathrm{in}+}$}};
-    \pic (vinn) at (-1.80, -0.50) {ioport={$V_{\mathrm{in}-}$}};
+    % Differential input ports (standardized +/-0.25 cm pitch)
+    \pic (vinp) at (-2.00,  0.25) {ioport={$V_{\mathrm{in}+}$}};
+    \pic (vinn) at (-2.00, -0.25) {ioport={$V_{\mathrm{in}-}$}};
 
     % Sampling switches (Phi_1) & Sampling Capacitors (C_S)
-    \pic (sw1p) at (-0.15,  0.50) {sw_open={$\Phi_1$}};
-    \pic[yscale=-1] (sw1n) at (-0.15, -0.50) {sw_open={}};
-    \node[below=2pt, adc sw label] at (-0.15, -0.54) {$\Phi_1$};
+    \pic (sw1p) at (-0.35,  0.25) {sw_open={$\Phi_1$}};
+    \pic[yscale=-1] (sw1n) at (-0.35, -0.25) {sw_open={}};
+    \node[below=2pt, adc sw label] at (-0.35, -0.29) {$\Phi_1$};
 
-    \pic (csp) at (1.50,  0.50) {cap={$C_{\mathrm{S}}$}};
-    \pic (csn) at (1.50, -0.50) {cap={}};
-    \node[below=3pt, font=\footnotesize\bfseries\boldmath] at (1.50, -0.78) {$C_{\mathrm{S}}$};
+    \pic (csp) at (1.30,  0.25) {cap={$C_{\mathrm{S}}$}};
+    \pic (csn) at (1.30, -0.25) {cap={}};
+    \node[below=3pt, font=\footnotesize\bfseries\boldmath] at (1.30, -0.53) {$C_{\mathrm{S}}$};
 
     % Charge-transfer switches (Phi_2)
-    \pic (sw2p) at (3.15,  0.50) {sw_open={$\Phi_2$}};
-    \pic[yscale=-1] (sw2n) at (3.15, -0.50) {sw_open={}};
-    \node[below=2pt, adc sw label] at (3.15, -0.54) {$\Phi_2$};
+    \pic (sw2p) at (2.95,  0.25) {sw_open={$\Phi_2$}};
+    \pic[yscale=-1] (sw2n) at (2.95, -0.25) {sw_open={}};
+    \node[below=2pt, adc sw label] at (2.95, -0.29) {$\Phi_2$};
 
     % Fully-differential Opamp (inputs at y = +/-0.25)
-    \pic (op) at (5.60, 0) {diff_opamp={Diff.\\Opamp}};
+    \pic (op) at (5.40, 0) {diff_opamp={Diff.\\Opamp}};
 
     % Integrating Capacitors (C_I) & Reset Switches (Phi_rst) in feedback
-    \pic (cip) at (5.30,  1.65) {cap={$C_{\mathrm{I}}$}};
-    \pic (cin) at (5.30, -1.65) {cap={}};
-    \node[below=3pt, font=\footnotesize\bfseries\boldmath] at (5.30, -1.93) {$C_{\mathrm{I}}$};
+    \pic (cip) at (5.15,  1.50) {cap={$C_{\mathrm{I}}$}};
+    \pic (cin) at (5.15, -1.50) {cap={}};
+    \node[below=3pt, font=\footnotesize\bfseries\boldmath] at (5.15, -1.78) {$C_{\mathrm{I}}$};
 
-    \pic (swrp) at (5.30,  2.55) {sw_open={$\Phi_{\mathrm{rst}}$}};
-    \pic[yscale=-1] (swrn) at (5.30, -2.55) {sw_open={}};
-    \node[below=2pt, adc sw label] at (5.30, -2.59) {$\Phi_{\mathrm{rst}}$};
+    \pic (swrp) at (5.15,  2.40) {sw_open={$\Phi_{\mathrm{rst}}$}};
+    \pic[yscale=-1] (swrn) at (5.15, -2.40) {sw_open={}};
+    \node[below=2pt, adc sw label] at (5.15, -2.44) {$\Phi_{\mathrm{rst}}$};
 
-    % Differential output ports
-    \pic[xscale=-1] (voutp) at (8.50,  0.25) {ioport={}};
-    \node[right=3pt, adc port label] at (8.85,  0.25) {$V_{\mathrm{out}+}$};
-    \pic[xscale=-1] (voutn) at (8.50, -0.25) {ioport={}};
-    \node[right=3pt, adc port label] at (8.85, -0.25) {$V_{\mathrm{out}-}$};
+    % Differential output ports (unflipped, wired into -in on flat left edge)
+    \pic (voutp) at (7.95,  0.25) {ioport={}};
+    \node[right=3pt, adc port label] at (voutp-out) {$V_{\mathrm{out}+}$};
+    \pic (voutn) at (7.95, -0.25) {ioport={}};
+    \node[right=3pt, adc port label] at (voutn-out) {$V_{\mathrm{out}-}$};
 
-    % Input branch wiring
+    % Straight differential input branch wiring into opamp virtual ground
     \draw[adc wire] (vinp-out) -- (sw1p-in);
     \draw[adc wire] (sw1p-out) -- (csp-p);
     \draw[adc wire] (csp-n)    -- (sw2p-in);
-    \draw[adc wire] (sw2p-out) -- (4.05, 0.50) -- (4.05, 0.25) -- (op-inn);
+    \draw[adc wire] (sw2p-out) -- (op-inn);
 
     \draw[adc wire] (vinn-out) -- (sw1n-in);
     \draw[adc wire] (sw1n-out) -- (csn-p);
     \draw[adc wire] (csn-n)    -- (sw2n-in);
-    \draw[adc wire] (sw2n-out) -- (4.05, -0.50) -- (4.05, -0.25) -- (op-inp);
+    \draw[adc wire] (sw2n-out) -- (op-inp);
 
-    % Feedback wiring
-    \pic at (4.05,  0.25) {terminal};
-    \pic at (4.05, -0.25) {terminal};
-    \pic at (6.75,  0.25) {terminal};
-    \pic at (6.75, -0.25) {terminal};
+    % Virtual-ground & output feedback T-junctions
+    \pic at (3.95,  0.25) {terminal};
+    \pic at (3.95, -0.25) {terminal};
+    \pic at (6.55,  0.25) {terminal};
+    \pic at (6.55, -0.25) {terminal};
 
-    \draw[adc wire] (4.05, 0.25) |- (cip-p);
-    \draw[adc wire] (cip-n) -| (6.75, 0.25);
-    \draw[adc wire] (4.05, 1.65) |- (swrp-in);
-    \draw[adc wire] (swrp-out) -| (6.75, 1.65);
-    \pic at (4.05, 1.65) {terminal};
-    \pic at (6.75, 1.65) {terminal};
+    \draw[adc wire] (3.95, 0.25) |- (cip-p);
+    \draw[adc wire] (cip-n) -| (6.55, 0.25);
+    \draw[adc wire] (3.95, 1.50) |- (swrp-in);
+    \draw[adc wire] (swrp-out) -| (6.55, 1.50);
+    \pic at (3.95, 1.50) {terminal};
+    \pic at (6.55, 1.50) {terminal};
 
-    \draw[adc wire] (4.05, -0.25) |- (cin-p);
-    \draw[adc wire] (cin-n) -| (6.75, -0.25);
-    \draw[adc wire] (4.05, -1.65) |- (swrn-in);
-    \draw[adc wire] (swrn-out) -| (6.75, -1.65);
-    \pic at (4.05, -1.65) {terminal};
-    \pic at (6.75, -1.65) {terminal};
+    \draw[adc wire] (3.95, -0.25) |- (cin-p);
+    \draw[adc wire] (cin-n) -| (6.55, -0.25);
+    \draw[adc wire] (3.95, -1.50) |- (swrn-in);
+    \draw[adc wire] (swrn-out) -| (6.55, -1.50);
+    \pic at (3.95, -1.50) {terminal};
+    \pic at (6.55, -1.50) {terminal};
 
     % Output wiring
     \draw[adc wire] (op-outp) -- (voutp-in);

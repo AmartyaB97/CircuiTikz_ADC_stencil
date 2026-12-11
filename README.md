@@ -21,7 +21,7 @@ Ready-to-compile reference schematics are in [`examples/`](examples/):
 - [`opamp_two_stage_cmfb.tex`](examples/opamp_two_stage_cmfb.tex) ([preview](examples/opamp_two_stage_cmfb.png)) — Two-stage differential opamp with resistive CMFB and reset switches
 - [`sc_integrator_diff.tex`](examples/sc_integrator_diff.tex) ([preview](examples/sc_integrator_diff.png)) — Fully-differential switched-capacitor integrator
 - [`pipelined_adc_stage.tex`](examples/pipelined_adc_stage.tex) ([preview](examples/pipelined_adc_stage.png)) — Pipelined ADC stage (MDAC + sub-ADC + digital recombination)
-- [`ti_adc_4ch.tex`](examples/ti_adc_4ch.tex) ([preview](examples/ti_adc_4ch.png)) — 4-channel time-interleaved ADC with staggered `demux1to4` / `mux4to1` routing
+- [`ti_adc_4ch.tex`](examples/ti_adc_4ch.tex) ([preview](examples/ti_adc_4ch.png)) — 4-channel time-interleaved ADC with input sampling switches and staggered `mux4to1` routing
 
 ## Lab Workflow & AI Agent Rules (`GEMINI.md`)
 - **`GEMINI.md`:** Contains the schematic layout, routing, and typography guardrails for `adc_stencils.sty`. Antigravity automatically loads `GEMINI.md` when this repo is in your workspace (or copy `GEMINI.md` into your own paper/presentation workspace).
