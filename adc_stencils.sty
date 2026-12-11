@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{adc_stencils}[2026/11/19 v1.2 Visio-Style CircuiTikZ/TikZ Stencil Library for ADC Publication Schematics]
+\ProvidesPackage{adc_stencils}[2026/11/24 v1.3 Visio-Style CircuiTikZ/TikZ Stencil Library for ADC Publication Schematics]
 
 % Required core packages
 \RequirePackage{tikz}
@@ -9,16 +9,23 @@
 \usetikzlibrary{arrows.meta, calc, positioning, shapes.geometric, shapes.misc, patterns}
 
 % -----------------------------------------------------------------------------
-% 1. Global Stencil Styles (Pure Black & White Publication Default)
+% 1. Global Stencil Styles & Overridable Semantic Typography
 % -----------------------------------------------------------------------------
 \tikzset{
-    adc line/.style={draw=black, thick},
-    adc wire/.style={draw=black, thick},
-    adc arrow/.style={draw=black, thick, -{Latex[length=4.5pt, width=3.5pt]}},
-    adc bus/.style={draw=black, line width=1.4pt},
-    adc bus arrow/.style={draw=black, line width=1.4pt, -{Latex[length=5pt, width=4.5pt]}},
-    adc block/.style={draw=black, thick, fill=white, rounded corners=2pt, align=center},
-    adc circle/.style={draw=black, thick, fill=white, circle, inner sep=1pt}
+    adc line/.style={draw=black, line width=1.05pt},
+    adc wire/.style={draw=black, line width=1.05pt},
+    adc arrow/.style={draw=black, line width=1.05pt, -{Latex[length=4.5pt, width=3.5pt]}},
+    adc bus/.style={draw=black, line width=1.35pt},
+    adc bus arrow/.style={draw=black, line width=1.35pt, -{Latex[length=5pt, width=4.5pt]}},
+    adc block/.style={draw=black, line width=1.05pt, fill=white, rounded corners=2pt, align=center},
+    adc circle/.style={draw=black, line width=1.05pt, fill=white},
+    adc port label/.style={font=\small\bfseries\boldmath},
+    adc comp label/.style={font=\footnotesize\bfseries\boldmath},
+    adc sw label/.style={font=\small\bfseries\boldmath},
+    adc net label/.style={font=\small\bfseries\boldmath},
+    adc block label/.style={font=\footnotesize\bfseries\boldmath, align=center},
+    adc opamp label/.style={font=\fontsize{6.5}{7.5}\selectfont\bfseries\boldmath, align=center, transform shape},
+    adc sub label/.style={font=\scriptsize\bfseries\boldmath, align=center}
 }
 
 % =============================================================================
@@ -57,8 +64,8 @@
             \coordinate (-out) at (0.35, 0);
             \coordinate (-in) at (-0.35, 0);
             \draw[adc line, fill=white] (-0.35, 0.14) -- (0.12, 0.14) -- (0.35, 0) -- (0.12, -0.14) -- (-0.35, -0.14) -- cycle;
-            \ifx&#1&\else
-                \node[left=3pt, font=\small\bfseries] at (-0.35, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[left=3pt, adc port label] at (-0.35, 0) {#1};
             \fi
         }
     },
@@ -124,7 +131,17 @@
             \draw[adc line] (-#1, 0) arc[start angle=180, end angle=0, radius=#1];
         }
     },
-    pics/jumper/.default={0.2cm}
+    pics/jumper/.default={0.2cm},
+    pics/jumper_v/.style args={#1}{
+        code={
+            \coordinate (-in) at (0, -#1);
+            \coordinate (-out) at (0, #1);
+            \coordinate (-peak) at (#1, 0);
+            \coordinate (-center) at (0, 0);
+            \draw[adc line] (0, -#1) arc[start angle=-90, end angle=90, radius=#1];
+        }
+    },
+    pics/jumper_v/.default={0.2cm}
 }
 
 % --- 2.6 Bus Width Tick ---
@@ -132,8 +149,10 @@
     pics/bus_tick/.style args={#1}{
         code={
             \coordinate (-center) at (0, 0);
-            \draw[thick, black] (-0.1, -0.15) -- (0.1, 0.15);
-            \node[below=1pt, font=\scriptsize\bfseries, text=black] at (0, -0.1) {#1};
+            \draw[adc line] (-0.1, -0.15) -- (0.1, 0.15);
+            \if\relax\detokenize{#1}\relax\else
+                \node[below=1pt, adc sub label, text=black] at (0, -0.1) {#1};
+            \fi
         }
     },
     pics/bus_tick/.default={4b}
@@ -151,8 +170,8 @@
             \coordinate (-pin) at (0, -0.3);
             \draw[adc line] (0, -0.3) -- (0, 0);
             \draw[line width=1.6pt, black] (-0.35, 0) -- (0.35, 0);
-            \ifx&#1&\else
-                \node[above=1pt, font=\footnotesize\bfseries] at (0, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=1pt, adc comp label] at (0, 0) {#1};
             \fi
         }
     },
@@ -169,8 +188,8 @@
             \draw[line width=1.3pt, black] (-0.30, 0) -- (0.30, 0);
             \draw[line width=1.1pt, black] (-0.20, -0.07) -- (0.20, -0.07);
             \draw[line width=0.9pt, black] (-0.10, -0.14) -- (0.10, -0.14);
-            \ifx&#1&\else
-                \node[below=2pt, font=\tiny\bfseries] at (0, -0.14) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[below=2pt, adc sub label] at (0, -0.14) {#1};
             \fi
         }
     },
@@ -192,8 +211,8 @@
                 -- (-0.33, 0.16) -- (-0.2, -0.16) -- (-0.07, 0.16)
                 -- (0.06, -0.16) -- (0.19, 0.16) -- (0.32, -0.16)
                 -- (0.4, 0) -- (0.6, 0);
-            \ifx&#1&\else
-                \node[above=3pt, font=\footnotesize\bfseries] at (0, 0.16) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=3pt, adc comp label] at (0, 0.16) {#1};
             \fi
         }
     },
@@ -212,8 +231,8 @@
                 -- (0.06, -0.16) -- (0.19, 0.16) -- (0.32, -0.16)
                 -- (0.4, 0) -- (0.6, 0);
             \draw[adc arrow, line width=0.9pt] (-0.35, -0.3) -- (0.35, 0.35);
-            \ifx&#1&\else
-                \node[above=3pt, font=\footnotesize\bfseries] at (0, 0.25) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=3pt, adc comp label] at (0, 0.25) {#1};
             \fi
         }
     },
@@ -231,8 +250,8 @@
             \draw[adc line] (0.08, 0) -- (0.45, 0);
             \draw[line width=1.5pt, black] (-0.08, -0.22) -- (-0.08, 0.22);
             \draw[line width=1.5pt, black] (0.08, -0.22) -- (0.08, 0.22);
-            \ifx&#1&\else
-                \node[above=0.5pt, font=\footnotesize\bfseries] at (0, 0.22) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=0.5pt, adc comp label] at (0, 0.22) {#1};
             \fi
         }
     },
@@ -251,8 +270,8 @@
             \draw[line width=1.5pt, black] (-0.08, -0.22) -- (-0.08, 0.22);
             \draw[line width=1.5pt, black] (0.08, -0.22) -- (0.08, 0.22);
             \draw[adc arrow, line width=0.9pt] (-0.35, -0.30) -- (0.35, 0.32);
-            \ifx&#1&\else
-                \node[above=0.5pt, font=\footnotesize\bfseries] at (0, 0.25) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=0.5pt, adc comp label] at (0, 0.25) {#1};
             \fi
         }
     },
@@ -272,8 +291,8 @@
             \draw[adc line] (0.0, 0) arc[start angle=180, end angle=0, radius=0.1];
             \draw[adc line] (0.2, 0) arc[start angle=180, end angle=0, radius=0.1];
             \draw[adc line] (0.4, 0) -- (0.6, 0);
-            \ifx&#1&\else
-                \node[above=2pt, font=\footnotesize\bfseries] at (0, 0.15) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=2pt, adc comp label] at (0, 0.15) {#1};
             \fi
         }
     },
@@ -296,9 +315,9 @@
             \draw[adc line] (0.25, 0) -- (0.45, 0);
             \filldraw[black] (-0.25, 0) circle (1.3pt);
             \filldraw[black] (0.25, 0) circle (1.3pt);
-            \draw[adc line, line width=1.1pt] (-0.25, 0) -- (0.22, 0.22);
-            \ifx&#1&\else
-                \node[above=0.5pt, font=\footnotesize\bfseries] at (0, 0.18) {#1};
+            \draw[adc line] (-0.25, 0) -- (0.22, 0.22);
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=0.5pt, adc sw label] at (0, 0.18) {#1};
             \fi
         }
     },
@@ -317,9 +336,9 @@
             \draw[adc line] (0.25, 0) -- (0.45, 0);
             \filldraw[black] (-0.25, 0) circle (1.3pt);
             \filldraw[black] (0.25, 0) circle (1.3pt);
-            \draw[adc line, line width=1.2pt] (-0.25, 0) -- (0.25, 0);
-            \ifx&#1&\else
-                \node[above=0.5pt, font=\footnotesize\bfseries] at (0, 0.04) {#1};
+            \draw[adc line] (-0.25, 0) -- (0.25, 0);
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=0.5pt, adc sw label] at (0, 0.04) {#1};
             \fi
         }
     },
@@ -341,9 +360,9 @@
             \filldraw[black] (-0.25, 0) circle (1.3pt);
             \filldraw[black] (0.25, 0.3) circle (1.3pt);
             \filldraw[black] (0.25, -0.3) circle (1.3pt);
-            \draw[adc line, line width=1.1pt] (-0.25, 0) -- (0.22, 0.28);
-            \ifx&#1&\else
-                \node[above=2pt, font=\footnotesize\bfseries] at (0, 0.35) {#1};
+            \draw[adc line] (-0.25, 0) -- (0.22, 0.28);
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=2pt, adc sw label] at (0, 0.35) {#1};
             \fi
         }
     },
@@ -363,15 +382,15 @@
             \coordinate (-s) at (0.25, -0.55);
             \coordinate (-b) at (0.45, 0);
             \coordinate (-center) at (0, 0);
-            \draw[adc line] (-0.45, 0) -- (-0.1, 0);
-            \draw[line width=1.3pt, black] (-0.1, -0.22) -- (-0.1, 0.22);
-            \draw[line width=1.3pt, black] (0.05, -0.35) -- (0.05, 0.35);
-            \draw[adc line] (0.05, 0.28) -- (0.25, 0.28) -- (0.25, 0.55);
-            \draw[adc line] (0.05, -0.28) -- (0.25, -0.28) -- (0.25, -0.55);
-            % Source arrow on horizontal leg pointing outwards to the corner
-            \draw[black, fill=black] (0.25, -0.28) -- (0.14, -0.23) -- (0.14, -0.33) -- cycle;
-            \ifx&#1&\else
-                \node[right=2pt, font=\footnotesize\bfseries] at (0.3, 0) {#1};
+            \draw[adc line] (-0.45, 0) -- (-0.22, 0);
+            \draw[line width=1.15pt, black] (-0.22, -0.22) -- (-0.22, 0.22);
+            \draw[line width=1.15pt, black] (-0.10, -0.35) -- (-0.10, 0.35);
+            \draw[adc line] (-0.10, 0.28) -- (0.25, 0.28) -- (0.25, 0.55);
+            \draw[adc line] (-0.10, -0.28) -- (0.25, -0.28) -- (0.25, -0.55);
+            % Stroke-free outward source arrow flush to outer vertical edge (x=0.268)
+            \fill[black] (0.268, -0.28) -- (0.085, -0.205) -- (0.085, -0.355) -- cycle;
+            \if\relax\detokenize{#1}\relax\else
+                \node[right=2pt, adc comp label] at (0.3, 0) {#1};
             \fi
         }
     },
@@ -387,15 +406,15 @@
             \coordinate (-d) at (0.25, -0.55);
             \coordinate (-b) at (0.45, 0);
             \coordinate (-center) at (0, 0);
-            \draw[adc line] (-0.45, 0) -- (-0.1, 0);
-            \draw[line width=1.3pt, black] (-0.1, -0.22) -- (-0.1, 0.22);
-            \draw[line width=1.3pt, black] (0.05, -0.35) -- (0.05, 0.35);
-            \draw[adc line] (0.05, 0.28) -- (0.25, 0.28) -- (0.25, 0.55);
-            \draw[adc line] (0.05, -0.28) -- (0.25, -0.28) -- (0.25, -0.55);
-            % Source arrow on horizontal leg pointing inwards (left, touching channel)
-            \draw[black, fill=black] (0.07, 0.28) -- (0.18, 0.33) -- (0.18, 0.23) -- cycle;
-            \ifx&#1&\else
-                \node[right=2pt, font=\footnotesize\bfseries] at (0.3, 0) {#1};
+            \draw[adc line] (-0.45, 0) -- (-0.22, 0);
+            \draw[line width=1.15pt, black] (-0.22, -0.22) -- (-0.22, 0.22);
+            \draw[line width=1.15pt, black] (-0.10, -0.35) -- (-0.10, 0.35);
+            \draw[adc line] (-0.10, 0.28) -- (0.25, 0.28) -- (0.25, 0.55);
+            \draw[adc line] (-0.10, -0.28) -- (0.25, -0.28) -- (0.25, -0.55);
+            % Stroke-free inward source arrow flush against channel bar (x=-0.10)
+            \fill[black] (-0.095, 0.28) -- (0.075, 0.352) -- (0.075, 0.208) -- cycle;
+            \if\relax\detokenize{#1}\relax\else
+                \node[right=2pt, adc comp label] at (0.3, 0) {#1};
             \fi
         }
     },
@@ -415,10 +434,11 @@
             \coordinate (-out) at (0.6, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-0.6, 0.55) -- (-0.6, -0.55) -- (0.6, 0) -- cycle;
-            \node[font=\tiny\bfseries, black] at (-0.45, 0.25) {$-$};
-            \node[font=\tiny\bfseries, black] at (-0.45, -0.25) {$+$};
-            \ifx&#1&\else
-                \node[font=\footnotesize\bfseries, align=center] at (-0.15, 0) {#1};
+            \draw[adc line, line cap=round] (-0.515, 0.25) -- (-0.365, 0.25);
+            \draw[adc line, line cap=round] (-0.515, -0.25) -- (-0.365, -0.25);
+            \draw[adc line, line cap=round] (-0.44, -0.325) -- (-0.44, -0.175);
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc comp label, align=center] at (-0.15, 0) {#1};
             \fi
         }
     },
@@ -436,30 +456,40 @@
             \coordinate (-cmfb) at (0, -0.40);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.05, 0.80) -- (-1.05, -0.80) -- (1.05, 0) -- cycle;
-            \node[font=\tiny\bfseries, black] at (-0.90, 0.25) {$-$};
-            \node[font=\tiny\bfseries, black] at (-0.90, -0.25) {$+$};
-            \node[font=\tiny\bfseries, black] at (0.26, 0.16) {$+$};
-            \node[font=\tiny\bfseries, black] at (0.26, -0.16) {$-$};
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries, align=center] at (-0.32, 0) {#1};
+            % Input (-) and (+)
+            \draw[adc line, line cap=round] (-0.95, 0.25) -- (-0.81, 0.25);
+            \draw[adc line, line cap=round] (-0.95, -0.25) -- (-0.81, -0.25);
+            \draw[adc line, line cap=round] (-0.88, -0.32) -- (-0.88, -0.18);
+            % Output (+) and (-)
+            \draw[adc line, line cap=round] (0.205, 0.16) -- (0.315, 0.16);
+            \draw[adc line, line cap=round] (0.26, 0.105) -- (0.26, 0.215);
+            \draw[adc line, line cap=round] (0.205, -0.16) -- (0.315, -0.16);
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc opamp label] at (-0.33, 0) {#1};
             \fi
         }
     },
     pics/diff_opamp/.default={2-stage\\Opamp}
 }
 
-% --- 7.3 Comparator (Standardized +/-0.25cm diff pitch) ---
+% --- 7.3 Comparator (Standardized +/-0.25cm diff pitch, 1-bit threshold step & border pins) ---
 \tikzset{
     pics/comparator/.style args={#1}{
         code={
-            \coordinate (-inn) at (-0.6, 0.25);
-            \coordinate (-inp) at (-0.6, -0.25);
-            \coordinate (-out) at (0.6, 0);
+            \coordinate (-inn) at (-0.68, 0.25);
+            \coordinate (-inp) at (-0.68, -0.25);
+            \coordinate (-out) at (0.68, 0);
+            \coordinate (-outp) at (0.316, 0.15);
+            \coordinate (-outn) at (0.316, -0.15);
+            \coordinate (-clk) at (0, -0.28);
             \coordinate (-center) at (0, 0);
-            \draw[adc line, fill=white] (-0.6, 0.50) -- (-0.6, -0.50) -- (0.6, 0) -- cycle;
-            \node[font=\tiny\bfseries] at (-0.45, 0.25) {$-$};
-            \node[font=\tiny\bfseries] at (-0.45, -0.25) {$+$};
-            \draw[thick, black] (-0.12, -0.15) -- (-0.12, 0.1) -- (0.12, 0.1) -- (0.12, -0.1) -- (-0.12, -0.1);
+            \draw[adc line, fill=white] (-0.68, 0.56) -- (-0.68, -0.56) -- (0.68, 0) -- cycle;
+            \draw[adc line, line cap=round] (-0.575, 0.25) -- (-0.425, 0.25);
+            \draw[adc line, line cap=round] (-0.575, -0.25) -- (-0.425, -0.25);
+            \draw[adc line, line cap=round] (-0.50, -0.325) -- (-0.50, -0.175);
+            % Crisp 1-bit threshold step icon matching user reference
+            \draw[adc line, line cap=round] (-0.21, -0.17) -- (-0.07, -0.17) -- (-0.07, 0.17) -- (0.07, 0.17);
+            \draw[adc line, line cap=round] (-0.18, 0.00) -- (0.04, 0.00);
         }
     },
     pics/comparator/.default={}
@@ -486,8 +516,8 @@
             \coordinate (-out) at (0.5, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-0.5, 0.35) -- (-0.5, -0.35) -- (0.5, 0) -- cycle;
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries, align=center] at (-0.15, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.15, 0) {#1};
             \fi
         }
     },
@@ -509,7 +539,7 @@
             \coordinate (-dout) at (1.0, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.0, 0) -- (-0.35, 0.50) -- (1.0, 0.50) -- (1.0, -0.50) -- (-0.35, -0.50) -- cycle;
-            \node[font=\footnotesize\bfseries, align=center] at (0.2, 0) {#1};
+            \node[adc block label] at (0.2, 0) {#1};
         }
     },
     pics/adc_se/.default={ADC}
@@ -527,7 +557,7 @@
             \coordinate (-dout) at (1.15, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.0, 0) -- (-0.35, 0.50) -- (1.15, 0.50) -- (1.15, -0.50) -- (-0.35, -0.50) -- cycle;
-            \node[font=\scriptsize\bfseries, align=center] at (0.30, 0) {#1};
+            \node[adc block label] at (0.30, 0) {#1};
         }
     },
     pics/adc_diff/.default={4b\\Flash}
@@ -543,7 +573,7 @@
             \coordinate (-out) at (1.0, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.0, 0.50) -- (0.35, 0.50) -- (1.0, 0) -- (0.35, -0.50) -- (-1.0, -0.50) -- cycle;
-            \node[font=\footnotesize\bfseries, align=center] at (-0.2, 0) {#1};
+            \node[adc block label] at (-0.2, 0) {#1};
         }
     },
     pics/dac_se/.default={DAC}
@@ -560,7 +590,7 @@
             \coordinate (-outn) at (0.675, -0.25);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.0, 0.50) -- (0.35, 0.50) -- (1.0, 0) -- (0.35, -0.50) -- (-1.0, -0.50) -- cycle;
-            \node[font=\footnotesize\bfseries, align=center] at (-0.2, 0) {#1};
+            \node[adc block label] at (-0.2, 0) {#1};
         }
     },
     pics/dac_diff/.default={R-DAC}
@@ -576,13 +606,13 @@
             \coordinate (-dout) at (0.95, 0);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-1.0, 0) -- (-0.35, 0.50) -- (0.95, 0.50) -- (0.95, -0.50) -- (-0.35, -0.50) -- cycle;
-            \node[font=\footnotesize\bfseries, align=center] at (0.2, 0) {#1};
+            \node[adc block label] at (0.2, 0) {#1};
         }
     },
     pics/subadc/.default={$\text{SAR}_k$}
 }
 
-% --- 8.6 4:1 MUX (Pins strictly on the trapezoid shape border) ---
+% --- 8.6 4:1 MUX (Pins strictly on the trapezoid shape border + staggered approach coords) ---
 \tikzset{
     pics/mux4to1/.style args={#1}{
         code={
@@ -590,17 +620,26 @@
             \coordinate (-in2) at (-0.45, 0.18);
             \coordinate (-in3) at (-0.45, -0.18);
             \coordinate (-in4) at (-0.45, -0.54);
+            \coordinate (-jog1) at (-1.05, 0.54);
+            \coordinate (-jog2) at (-1.45, 0.18);
+            \coordinate (-jog3) at (-1.45, -0.18);
+            \coordinate (-jog4) at (-1.05, -0.54);
             \coordinate (-out) at (0.45, 0);
             \coordinate (-sel) at (0, -0.60);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-0.45, 0.78) -- (0.45, 0.42) -- (0.45, -0.42) -- (-0.45, -0.78) -- cycle;
-            \node[font=\scriptsize\bfseries, align=center] at (0, 0) {4:1\\MUX};
+            \if\relax\detokenize{#1}\relax
+                \def\adctmp{4:1\\MUX}%
+            \else
+                \def\adctmp{#1}%
+            \fi
+            \node[adc sub label] at (0, 0) {\adctmp};
         }
     },
     pics/mux4to1/.default={}
 }
 
-% --- 8.7 1:4 DEMUX (Pins strictly on the trapezoid shape border) ---
+% --- 8.7 1:4 DEMUX (Pins strictly on the trapezoid shape border + staggered approach coords) ---
 \tikzset{
     pics/demux1to4/.style args={#1}{
         code={
@@ -609,10 +648,19 @@
             \coordinate (-out2) at (0.45, 0.18);
             \coordinate (-out3) at (0.45, -0.18);
             \coordinate (-out4) at (0.45, -0.54);
+            \coordinate (-jog1) at (1.05, 0.54);
+            \coordinate (-jog2) at (1.45, 0.18);
+            \coordinate (-jog3) at (1.45, -0.18);
+            \coordinate (-jog4) at (1.05, -0.54);
             \coordinate (-sel) at (0, -0.60);
             \coordinate (-center) at (0, 0);
             \draw[adc line, fill=white] (-0.45, 0.42) -- (0.45, 0.78) -- (0.45, -0.78) -- (-0.45, -0.42) -- cycle;
-            \node[font=\scriptsize\bfseries, align=center] at (0, 0) {1:4\\DEMUX};
+            \if\relax\detokenize{#1}\relax
+                \def\adctmp{1:4\\DEMUX}%
+            \else
+                \def\adctmp{#1}%
+            \fi
+            \node[adc sub label] at (0, 0) {\adctmp};
         }
     },
     pics/demux1to4/.default={}
@@ -625,9 +673,12 @@
 \tikzset{
     pics/apf_block/.style args={#1}{
         code={
-            \node[adc block, minimum width=2.4cm, minimum height=1.0cm] (box) at (0, 0) {
-                \textbf{Passive APF}\\\scriptsize ($R_{\mathrm{in}}$, $T_d \approx T_s/2$)
-            };
+            \if\relax\detokenize{#1}\relax
+                \def\adctmp{Passive APF\\[-1pt]{\scriptsize ($R_{\mathrm{in}}$, $T_d \approx T_s/2$)}}%
+            \else
+                \def\adctmp{#1}%
+            \fi
+            \node[adc block, minimum width=2.4cm, minimum height=1.0cm, font=\footnotesize\bfseries\boldmath] (box) at (0, 0) {\adctmp};
             \coordinate (-inp) at ($(box.west) + (0, 0.25)$);
             \coordinate (-inn) at ($(box.west) + (0, -0.25)$);
             \coordinate (-outp) at ($(box.east) + (0, 0.25)$);
@@ -651,13 +702,13 @@
             \coordinate (-in3) at (0, 0.3);
             \coordinate (-out) at (0.3, 0);
             \coordinate (-center) at (0, 0);
-            \draw[adc circle, minimum size=0.6cm] (0, 0) circle (0.3cm);
-            \node[font=\small\bfseries] at (0, 0) {$+$};
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (-0.42, 0.15) {#1};
+            \draw[adc line, fill=white] (0, 0) circle (0.3cm);
+            \node[font=\small\bfseries\boldmath] at (0, 0) {$+$};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.42, 0.15) {#1};
             \fi
-            \ifx&#2&\else
-                \node[font=\tiny\bfseries] at (0.18, -0.4) {#2};
+            \if\relax\detokenize{#2}\relax\else
+                \node[adc sub label] at (0.18, -0.4) {#2};
             \fi
         }
     },
@@ -673,10 +724,10 @@
             \coordinate (-in3) at (0, 0.3);
             \coordinate (-out) at (0.3, 0);
             \coordinate (-center) at (0, 0);
-            \draw[adc circle, minimum size=0.6cm] (0, 0) circle (0.3cm);
-            \node[font=\small\bfseries] at (0, 0) {$\times$};
-            \ifx&#1&\else
-                \node[above=2pt, font=\scriptsize\bfseries] at (0, 0.3) {#1};
+            \draw[adc line, fill=white] (0, 0) circle (0.3cm);
+            \node[font=\small\bfseries\boldmath] at (0, 0) {$\times$};
+            \if\relax\detokenize{#1}\relax\else
+                \node[above=2pt, adc sub label] at (0, 0.3) {#1};
             \fi
         }
     },
@@ -687,9 +738,9 @@
 \tikzset{
     pics/fir_block/.style args={#1/#2}{
         code={
-            \node[adc block, minimum width=2.8cm, minimum height=1.1cm, inner sep=5pt] (box) at (0, 0) {
-                \textbf{#1}\\[-1pt]
-                \scriptsize (#2)
+            \node[adc block, minimum width=2.8cm, minimum height=1.1cm, inner sep=5pt, font=\footnotesize\bfseries\boldmath] (box) at (0, 0) {
+                {#1}\\[-1pt]
+                {\scriptsize (#2)}
             };
             \coordinate (-in) at (box.west);
             \coordinate (-out) at (box.east);
@@ -704,7 +755,7 @@
 \tikzset{
     pics/lms_block/.style args={#1}{
         code={
-            \node[adc block, minimum width=1.7cm, minimum height=0.75cm, inner sep=4pt, font=\scriptsize\bfseries] (box) at (0, 0) {
+            \node[adc block, minimum width=1.7cm, minimum height=0.75cm, inner sep=4pt, adc sub label] (box) at (0, 0) {
                 Corr LMS\\[-1pt]#1
             };
             \coordinate (-in) at (box.west);
@@ -719,7 +770,7 @@
 \tikzset{
     pics/delay_block/.style args={#1}{
         code={
-            \node[adc block, minimum width=1.2cm, minimum height=0.75cm, inner sep=4pt, font=\small\bfseries] (box) at (0, 0) {
+            \node[adc block, minimum width=1.2cm, minimum height=0.75cm, inner sep=4pt, font=\small\bfseries\boldmath] (box) at (0, 0) {
                 #1
             };
             \coordinate (-in) at (box.west);
@@ -743,11 +794,13 @@
             \coordinate (-center) at (0, 0);
             \draw[adc line] (0, 0.55) -- (0, 0.30);
             \draw[adc line] (0, -0.55) -- (0, -0.30);
-            \draw[adc circle] (0, 0) circle (0.30cm);
-            \node[font=\tiny\bfseries] at (0, 0.14) {$+$};
-            \node[font=\tiny\bfseries] at (0, -0.14) {$-$};
-            \ifx&#1&\else
-                \node[right=2pt, font=\footnotesize\bfseries] at (0.30, 0) {#1};
+            \draw[adc line, fill=white] (0, 0) circle (0.30cm);
+            % Vector (+) and (-) matching adc line stroke
+            \draw[adc line, line cap=round] (-0.075, 0.13) -- (0.075, 0.13);
+            \draw[adc line, line cap=round] (0, 0.055) -- (0, 0.205);
+            \draw[adc line, line cap=round] (-0.075, -0.14) -- (0.075, -0.14);
+            \if\relax\detokenize{#1}\relax\else
+                \node[right=2pt, adc comp label] at (0.30, 0) {#1};
             \fi
         }
     },
@@ -763,11 +816,11 @@
             \coordinate (-center) at (0, 0);
             \draw[adc line] (0, 0.55) -- (0, 0.30);
             \draw[adc line] (0, -0.55) -- (0, -0.30);
-            \draw[adc circle] (0, 0) circle (0.30cm);
-            \draw[thick, black] (-0.18, 0) .. controls (-0.09, 0.18) and (-0.03, 0.18) .. (0, 0)
-                               .. controls (0.03, -0.18) and (0.09, -0.18) .. (0.18, 0);
-            \ifx&#1&\else
-                \node[right=2pt, font=\footnotesize\bfseries] at (0.30, 0) {#1};
+            \draw[adc line, fill=white] (0, 0) circle (0.30cm);
+            \draw[adc line] (-0.18, 0) .. controls (-0.09, 0.18) and (-0.03, 0.18) .. (0, 0)
+                                      .. controls (0.03, -0.18) and (0.09, -0.18) .. (0.18, 0);
+            \if\relax\detokenize{#1}\relax\else
+                \node[right=2pt, adc comp label] at (0.30, 0) {#1};
             \fi
         }
     },
@@ -783,10 +836,10 @@
             \coordinate (-center) at (0, 0);
             \draw[adc line] (0, 0.55) -- (0, 0.30);
             \draw[adc line] (0, -0.55) -- (0, -0.30);
-            \draw[adc circle] (0, 0) circle (0.30cm);
+            \draw[adc line, fill=white] (0, 0) circle (0.30cm);
             \draw[adc arrow] (0, 0.20) -- (0, -0.20);
-            \ifx&#1&\else
-                \node[right=2pt, font=\footnotesize\bfseries] at (0.30, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[right=2pt, adc comp label] at (0.30, 0) {#1};
             \fi
         }
     },
@@ -808,8 +861,8 @@
             \draw[adc line, fill=white] (-0.45, 0.32) -- (0.05, 0.32)
                 arc[start angle=90, end angle=-90, radius=0.32]
                 -- (-0.45, -0.32) -- cycle;
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (-0.08, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.08, 0) {#1};
             \fi
         }
     },
@@ -828,8 +881,8 @@
                 arc[start angle=90, end angle=-90, radius=0.32]
                 -- (-0.45, -0.32) -- cycle;
             \draw[adc line, fill=white] (0.46, 0) circle (0.09);
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (-0.08, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.08, 0) {#1};
             \fi
         }
     },
@@ -847,8 +900,8 @@
             \draw[adc line, fill=white] (-0.45, 0.32) .. controls (-0.28, 0.12) and (-0.28, -0.12) .. (-0.45, -0.32)
                 -- (-0.05, -0.32) .. controls (0.20, -0.32) and (0.38, -0.14) .. (0.45, 0)
                 .. controls (0.38, 0.14) and (0.20, 0.32) .. (-0.05, 0.32) -- cycle;
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (-0.02, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.02, 0) {#1};
             \fi
         }
     },
@@ -867,8 +920,8 @@
             \draw[adc line, fill=white] (-0.45, 0.32) .. controls (-0.28, 0.12) and (-0.28, -0.12) .. (-0.45, -0.32)
                 -- (-0.05, -0.32) .. controls (0.20, -0.32) and (0.38, -0.14) .. (0.45, 0)
                 .. controls (0.38, 0.14) and (0.20, 0.32) .. (-0.05, 0.32) -- cycle;
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (-0.02, 0) {#1};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (-0.02, 0) {#1};
             \fi
         }
     },
@@ -888,11 +941,11 @@
             \draw[adc line, fill=white] (-0.55, 0.55) rectangle (0.55, -0.55);
             % Clock triangle
             \draw[adc line] (-0.55, -0.20) -- (-0.40, -0.30) -- (-0.55, -0.40);
-            \node[font=\scriptsize\bfseries] at (-0.38, 0.30) {D};
-            \node[font=\scriptsize\bfseries] at (0.38, 0.30) {Q};
-            \node[font=\scriptsize\bfseries] at (0.35, -0.30) {$\overline{\mathrm{Q}}$};
-            \ifx&#1&\else
-                \node[font=\tiny\bfseries] at (0, 0) {#1};
+            \node[adc sub label] at (-0.38, 0.30) {D};
+            \node[adc sub label] at (0.38, 0.30) {Q};
+            \node[adc sub label] at (0.35, -0.30) {$\overline{\mathrm{Q}}$};
+            \if\relax\detokenize{#1}\relax\else
+                \node[adc sub label] at (0, 0) {#1};
             \fi
         }
     },
@@ -907,9 +960,9 @@
     pics/rise_edge/.style args={#1}{
         code={
             \coordinate (-center) at (0, 0);
-            \draw[adc line, line width=1.1pt] (-0.3, -0.2) -- (0, -0.2) -- (0, 0.2) -- (0.3, 0.2);
-            \ifx&#1&\else
-                \node[below=2pt, font=\tiny\bfseries] at (0, -0.2) {#1};
+            \draw[adc line] (-0.3, -0.2) -- (0, -0.2) -- (0, 0.2) -- (0.3, 0.2);
+            \if\relax\detokenize{#1}\relax\else
+                \node[below=2pt, adc sub label] at (0, -0.2) {#1};
             \fi
         }
     },
@@ -920,9 +973,9 @@
     pics/fall_edge/.style args={#1}{
         code={
             \coordinate (-center) at (0, 0);
-            \draw[adc line, line width=1.1pt] (-0.3, 0.2) -- (0, 0.2) -- (0, -0.2) -- (0.3, -0.2);
-            \ifx&#1&\else
-                \node[below=2pt, font=\tiny\bfseries] at (0, -0.2) {#1};
+            \draw[adc line] (-0.3, 0.2) -- (0, 0.2) -- (0, -0.2) -- (0.3, -0.2);
+            \if\relax\detokenize{#1}\relax\else
+                \node[below=2pt, adc sub label] at (0, -0.2) {#1};
             \fi
         }
     },
