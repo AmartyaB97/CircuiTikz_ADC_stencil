@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage[margin=0.08in,paperwidth=11.0in,paperheight=4.0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adc_stencils}
+\pagestyle{empty}
+
+\definecolor{ieeblue}{RGB}{43, 98, 176}
+\definecolor{ieegreen}{RGB}{10, 92, 42}
+
+\begin{document}
+\noindent\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily,
+    adc line/.style={draw=black, line width=1.05pt},
+    adc wire/.style={draw=black, line width=1.05pt},
+    adc arrow/.style={draw=black, line width=1.05pt, -{Latex[length=4.5pt, width=3.5pt]}},
+]
+    % Background dashed panel for Stage 1
+    \draw[ieeblue!75, dashed, line width=1.0pt, rounded corners=3pt] (-1.25, -2.55) rectangle (6.20, 1.95);
+    \node[anchor=north west, font=\small\bfseries, text=ieeblue] at (-1.05, 1.82) {Stage 1 (MDAC + Sub-ADC)};
+
+    % Input port
+    \pic (vin) at (-2.45, 0.85) {ioport={$V_{\mathrm{in}}$}};
+
+    % Summing junction & Residue Gain
+    \pic (sum) at (3.30, 0.85) {sum={+/$-$}};
+    \node[adc block, minimum width=1.35cm, minimum height=0.80cm, font=\small\bfseries\boldmath] (gain) at (5.15, 0.85) {$\times G$};
+
+    % Sub-ADC & Sub-DAC
+    \pic (subadc) at (0.35, -1.05) {adc_se={3b\\Sub-ADC}};
+    \pic (subdac) at (3.30, -1.05) {dac_se={3b\\DAC}};
+
+    % Analog signal path (plain wires, no arrowheads)
+    \draw[adc wire] (vin-out) -- (sum-in1);
+    \pic at (-0.95, 0.85) {terminal};
+    \draw[adc wire] (-0.95, 0.85) |- (subadc-in);
+    \draw[adc wire] (subdac-out) -- (4.55, -1.05) -- (4.55, 0.15) -| (sum-in2);
+    \draw[adc wire] (sum-out) -- (gain.west);
+
+    % Backend ADC (Stage 2)
+    \pic (backend) at (7.90, 0.85) {adc_se={10b\\Backend}};
+    \draw[adc wire] (gain.east) -- (backend-in);
+    \node[above=2pt, font=\footnotesize\bfseries\boldmath] at (6.55, 0.85) {$V_{\mathrm{res}}$};
+
+    % Digital recombination & Output
+    \node[adc block, minimum width=2.20cm, minimum height=0.90cm, font=\footnotesize\bfseries] (recomb) at (10.55, -0.35) {Digital\\Align \& Add};
+    \pic[xscale=-1] (dout) at (12.95, -0.35) {ioport={}};
+    \node[right=3pt, adc port label] at (13.30, -0.35) {$D_{\mathrm{out}}$};
+
+    % Digital buses (arrows with >= 0.45 cm straight approach)
+    \draw[adc arrow] (subadc-dout) -- (subdac-din);
+    \pic at (1.82, -1.05) {terminal};
+    \draw[adc arrow] (1.82, -1.05) -- (1.82, -2.10) -- (8.85, -2.10) |- (recomb.west);
+    \pic at (5.20, -2.10) {bus_tick={3b}};
+
+    \draw[adc arrow] (backend-dout) -| (recomb.north);
+    \pic at (9.65, 0.85) {bus_tick={10b}};
+
+    \draw[adc arrow] (recomb.east) -- (dout-in);
+    \pic at (12.10, -0.35) {bus_tick={12b}};
+\end{tikzpicture}
+\end{document}

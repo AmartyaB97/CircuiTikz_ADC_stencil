@@ -1,6 +1,10 @@
 *.aux
 *.log
+*.out
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+__pycache__/
 test/
+visio_*.png
+examples/*.pdf

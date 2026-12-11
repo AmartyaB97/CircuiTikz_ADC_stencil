@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage[margin=0.08in,paperwidth=10.8in,paperheight=4.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adc_stencils}
+\pagestyle{empty}
+
+\begin{document}
+\noindent\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily,
+    adc line/.style={draw=black, line width=1.05pt},
+    adc wire/.style={draw=black, line width=1.05pt},
+    adc arrow/.style={draw=black, line width=1.05pt, -{Latex[length=4.5pt, width=3.5pt]}},
+]
+    % Input port and 1:4 Sampling Demux
+    \pic (vin)   at (-2.30, 0) {ioport={$V_{\mathrm{in}}$}};
+    \pic (demux) at (0.00, 0) {demux1to4={1:4\\T/H}};
+    \draw[adc wire] (vin-out) -- (demux-in);
+
+    % 4 Parallel Sub-ADC Channels
+    \pic (ch1) at (3.60,  2.10) {adc_se={$\text{ADC}_1$\\($\Phi_1$)}};
+    \pic (ch2) at (3.60,  0.70) {adc_se={$\text{ADC}_2$\\($\Phi_2$)}};
+    \pic (ch3) at (3.60, -0.70) {adc_se={$\text{ADC}_3$\\($\Phi_3$)}};
+    \pic (ch4) at (3.60, -2.10) {adc_se={$\text{ADC}_4$\\($\Phi_4$)}};
+
+    % Staggered analog routing from DEMUX to channels (zero overlap)
+    \draw[adc wire] (demux-out1) -- (demux-jog1) |- (ch1-in);
+    \draw[adc wire] (demux-out2) -- (demux-jog2) |- (ch2-in);
+    \draw[adc wire] (demux-out3) -- (demux-jog3) |- (ch3-in);
+    \draw[adc wire] (demux-out4) -- (demux-jog4) |- (ch4-in);
+
+    % 4:1 Digital MUX and Output Port
+    \pic (mux) at (7.20, 0) {mux4to1={4:1\\MUX}};
+    \pic[xscale=-1] (dout) at (9.50, 0) {ioport={}};
+    \node[right=3pt, adc port label] at (9.85, 0) {$D_{\mathrm{out}}$};
+
+    % Staggered digital routing from channels to MUX (>= 0.60 cm straight arrow approach)
+    \draw[adc arrow] (ch1-dout) -| (mux-jog1) -- (mux-in1);
+    \draw[adc arrow] (ch2-dout) -| (mux-jog2) -- (mux-in2);
+    \draw[adc arrow] (ch3-dout) -| (mux-jog3) -- (mux-in3);
+    \draw[adc arrow] (ch4-dout) -| (mux-jog4) -- (mux-in4);
+
+    \draw[adc arrow] (mux-out) -- (dout-in);
+    \pic at (8.25, 0) {bus_tick={$N$-bit}};
+\end{tikzpicture}
+\end{document}

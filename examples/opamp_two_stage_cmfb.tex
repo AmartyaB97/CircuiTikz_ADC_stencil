@@ -1,0 +1,163 @@
+\documentclass{article}
+\usepackage[margin=0.08in,paperwidth=10.6in,paperheight=4.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adc_stencils}
+\pagestyle{empty}
+
+\definecolor{ieeblue}{RGB}{43, 98, 176}
+\definecolor{ieered}{RGB}{204, 0, 0}
+\definecolor{ieegreen}{RGB}{10, 92, 42}
+
+\begin{document}
+\noindent\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily,
+    adc line/.style={draw=black, line width=1.05pt},
+    adc wire/.style={draw=black, line width=1.05pt},
+    adc arrow/.style={draw=black, line width=1.05pt, -{Latex[length=4.5pt, width=3.5pt]}},
+]
+    % =========================================================================
+    % STAGE 1 (LEFT HALF): NMOS Input Pair + Resistive-CMFB PMOS Load + Phi_MC Reset
+    % =========================================================================
+    \draw[ieeblue!75, dashed, line width=1.0pt, rounded corners=3pt] (-1.05, -3.55) rectangle (7.45, 3.72);
+    \node[anchor=north, font=\small\bfseries, text=ieeblue] at (3.20, 3.62) {Stage 1 (Resistive CMFB Load)};
+
+    % Top VDD rail (Stage 1)
+    \draw[adc wire] (1.60, 2.35) -- (4.80, 2.35);
+    \pic (vdd1) at (3.20, 2.65) {vdd={$V_{\mathrm{DD}}$}};
+    \draw[adc wire] (vdd1-pin) -- (3.20, 2.35);
+
+    % PMOS load pair with GATES FACING INWARD connected together to resistor midpoint
+    \pic[xscale=-1] (p1L) at (2.05, 1.55) {pmos={}};
+    \pic (p1R) at (4.35, 1.55) {pmos={}};
+    \draw[adc wire] (1.60, 2.35) -- (1.80, 2.35) -- (p1L-s);
+    \draw[adc wire] (4.80, 2.35) -- (4.60, 2.35) -- (p1R-s);
+    \draw[adc wire] (p1L-g) -- (p1R-g);
+    \pic at (3.20, 1.55) {terminal};
+    \draw[adc wire] (3.20, 1.55) -- (3.20, 0.72);
+
+    % Resistive CM / Gain definition between V_on1 & V_op1
+    \pic (r1L) at (2.40, 0.72) {res={}};
+    \pic (r1R) at (4.00, 0.72) {res={}};
+    \draw[adc wire] (p1L-d) -- (1.80, 0.72);
+    \draw[adc wire] (p1R-d) -- (4.60, 0.72);
+    \draw[adc wire] (r1L-n) -- (r1R-p);
+    \pic at (1.80, 0.72) {terminal};
+    \pic at (4.60, 0.72) {terminal};
+    \pic at (3.20, 0.72) {terminal};
+    \node[left=3pt, font=\footnotesize\bfseries\boldmath] at (1.72, 0.72) {$V_{\mathrm{on1}}$};
+    \node[right=3pt, font=\footnotesize\bfseries\boldmath] at (4.68, 0.72) {$V_{\mathrm{op1}}$};
+
+    % Reset switch Phi_MC shifted LOWER cleanly with label BELOW switch
+    \pic (sw1) at (3.20, -0.22) {sw_open={}};
+    \node[below=2pt, adc sw label] at (3.20, -0.26) {$\Phi_{\mathrm{MC}}$};
+    \draw[adc wire] (1.80, 0.72) -- (1.80, -0.22) -- (sw1-in);
+    \draw[adc wire] (sw1-out) -- (4.60, -0.22) -- (4.60, 0.72);
+
+    % Stage-1 NMOS input diff pair with IO Port pins for Vip & Vin
+    \pic (n1L) at (1.55, -1.12) {nmos={}};
+    \pic[xscale=-1] (n1R) at (4.85, -1.12) {nmos={}};
+    \draw[adc wire] (1.80, -0.22) -- (n1L-d);
+    \draw[adc wire] (4.60, -0.22) -- (n1R-d);
+    \pic at (1.80, -0.22) {terminal};
+    \pic at (4.60, -0.22) {terminal};
+
+    \pic[scale=0.80] (pvip) at (0.15, -1.12) {ioport={$V_{\mathrm{ip}}$}};
+    \draw[adc wire] (pvip-out) -- (n1L-g);
+    \pic[scale=0.80, xscale=-1] (pvin) at (6.25, -1.12) {ioport={}};
+    \node[right=3pt, adc port label] at (6.53, -1.12) {$V_{\mathrm{in}}$};
+    \draw[adc wire] (pvin-out) -- (n1R-g);
+
+    % Tail NMOS current source (V_bn) with IO pin & ground strictly inside Stage-1 panel
+    \draw[adc wire] (n1L-s) -- (1.80, -1.82) -- (4.60, -1.82) -- (n1R-s);
+    \pic (nTail) at (2.95, -2.32) {nmos={}};
+    \draw[adc wire] (3.20, -1.82) -- (nTail-d);
+    \pic at (3.20, -1.82) {terminal};
+    \pic[rotate=180] (vbn1) at (2.10, -2.32) {iopin={2.2pt/0.40cm}};
+    \node[left=3pt, font=\footnotesize\bfseries\boldmath] at (vbn1-center) {$V_{\mathrm{bn}}$};
+    \pic (gnd1) at (3.20, -3.10) {gnd};
+    \draw[adc wire] (nTail-s) -- (gnd1-pin);
+
+    % =========================================================================
+    % STAGE 2 (RIGHT HALF): PMOS Gain Stage + CMFB + Phi_MC Reset
+    % =========================================================================
+    \draw[ieegreen, dashed, line width=1.0pt, rounded corners=3pt] (7.85, -3.55) rectangle (16.35, 3.72);
+    \node[anchor=north, font=\small\bfseries\boldmath, text=ieegreen] at (12.10, 3.62) {Stage 2 (Output Stage + CMFB)};
+
+    % Top VDD rail (Stage 2)
+    \draw[adc wire] (10.10, 2.35) -- (14.00, 2.35);
+    \pic (vdd2) at (12.05, 2.65) {vdd={$V_{\mathrm{DD}}$}};
+    \draw[adc wire] (vdd2-pin) -- (12.05, 2.35);
+
+    % PMOS input devices driven by V_on1, V_op1
+    \pic (p2L) at (10.10, 1.50) {pmos={}};
+    \pic[xscale=-1] (p2R) at (14.00, 1.50) {pmos={}};
+    \draw[adc wire] (10.35, 2.35) -- (p2L-s);
+    \draw[adc wire] (13.75, 2.35) -- (p2R-s);
+    \draw[adc wire] (p2L-g) -- ++(-0.42, 0) node[left, font=\footnotesize\bfseries\boldmath] {$V_{\mathrm{on1}}$};
+    \draw[adc wire] (p2R-g) -- ++(0.42, 0) node[right, font=\footnotesize\bfseries\boldmath] {$V_{\mathrm{op1}}$};
+
+    % Stage-2 outputs V_outp, V_outn with clean IO Port pins strictly inside green panel
+    \draw[adc wire] (p2L-d) -- (10.35, -1.05);
+    \draw[adc wire] (p2R-d) -- (13.75, -1.05);
+    \pic at (10.35, 0.55) {terminal};
+    \pic at (13.75, 0.55) {terminal};
+
+    \pic[scale=0.80, xscale=-1] (pvoutp) at (9.35, 0.55) {ioport={}};
+    \draw[adc wire] (10.35, 0.55) -- (pvoutp-in);
+    \node[left=3pt, adc port label, text=ieegreen] at (9.07, 0.55) {$V_{\mathrm{outp}}$};
+
+    \pic[scale=0.80] (pvoutn) at (14.75, 0.55) {ioport={}};
+    \draw[adc wire] (13.75, 0.55) -- (pvoutn-in);
+    \node[right=3pt, adc port label, text=ieegreen] at (15.03, 0.55) {$V_{\mathrm{outn}}$};
+
+    % Reset switch Phi_MC across Stage-2 outputs
+    \pic (sw2) at (12.05, 0.55) {sw_open={$\Phi_{\mathrm{MC}}$}};
+    \draw[adc wire] (10.35, 0.55) -- (sw2-in);
+    \draw[adc wire] (sw2-out) -- (13.75, 0.55);
+
+    % Resistive divider + CMFB block cleanly centered
+    \pic (r2L) at (11.15, -0.25) {res={}};
+    \pic (r2R) at (12.95, -0.25) {res={}};
+    \draw[adc wire] (10.35, 0.25) -- (10.35, -0.25) -- (r2L-p);
+    \draw[adc wire] (r2L-n) -- (r2R-p);
+    \draw[adc wire] (r2R-n) -- (13.75, -0.25) -- (13.75, 0.25);
+    \pic at (10.35, -0.25) {terminal};
+    \pic at (13.75, -0.25) {terminal};
+    \pic at (12.05, -0.25) {terminal};
+
+    \node[adc block, minimum width=1.40cm, minimum height=0.60cm, font=\scriptsize\bfseries] (cmfb) at (12.05, -0.95) {CMFB};
+    \draw[adc wire] (12.05, -0.25) -- (cmfb.north);
+
+    % Bottom NMOS loads: inner gates face INWARD directly to CMFB.south without crossings
+    \pic (n2L_out) at (9.65, -1.85) {nmos={}};
+    \pic[xscale=-1] (n2L_cm)  at (11.05, -1.85) {nmos={}};
+    \pic (n2R_cm)  at (13.05, -1.85) {nmos={}};
+    \pic[xscale=-1] (n2R_out) at (14.45, -1.85) {nmos={}};
+
+    \pic at (10.35, -1.05) {terminal};
+    \pic at (13.75, -1.05) {terminal};
+    \draw[adc wire] (9.90, -1.05) -- (10.80, -1.05);
+    \draw[adc wire] (9.90, -1.05) -- (n2L_out-d);
+    \draw[adc wire] (10.80, -1.05) -- (n2L_cm-d);
+    \draw[adc wire] (13.30, -1.05) -- (14.20, -1.05);
+    \draw[adc wire] (13.30, -1.05) -- (n2R_cm-d);
+    \draw[adc wire] (14.20, -1.05) -- (n2R_out-d);
+
+    \draw[adc wire] (cmfb.south) -- (12.05, -1.85);
+    \draw[adc wire] (n2L_cm-g) -- (n2R_cm-g);
+    \pic at (12.05, -1.85) {terminal};
+    \pic[rotate=180] (vbn2L) at (8.85, -1.85) {iopin={2.2pt/0.35cm}};
+    \node[left=3pt, font=\footnotesize\bfseries\boldmath] at (vbn2L-center) {$V_{\mathrm{bn}}$};
+    \pic (vbn2R) at (15.25, -1.85) {iopin={2.2pt/0.35cm}};
+    \node[right=3pt, font=\footnotesize\bfseries\boldmath] at (vbn2R-center) {$V_{\mathrm{bn}}$};
+
+    \foreach \xg in {9.90, 10.80, 13.30, 14.20} {
+        \pic[scale=0.78] (gs\xg) at (\xg, -2.75) {gnd};
+        \draw[adc wire] (\xg, -2.40) -- (\xg, -2.555);
+    }
+\end{tikzpicture}
+\end{document}
