@@ -4,9 +4,9 @@ Use these layout and typography rules whenever generating or editing CircuiTikZ 
 
 ## CircuiTikZ / `adc_stencils` Schematic Layout Rules
 
-1. **Visible, Un-Squeezed Arrows (`>= 0.45 cm` Straight Approach):**
+1. **Visible, Un-Squeezed Arrows (`>= 0.45 cm` Straight Approach) & No Backward S-Jogs:**
    - Every arrowed wire (`\draw[adc arrow]`) entering or leaving a block/pin MUST have a **minimum `0.45 cm` straight horizontal or vertical segment** immediately before the arrowhead (`>= 3x` the arrowhead length).
-   - Never route an orthogonal elbow (`|-` or `-|`) with a final stub shorter than `0.45 cm` (this crams/clips the arrowhead into the corner). Shift downstream blocks right or tap points left whenever needed to guarantee `>= 0.45 cm` clearance.
+   - Never route an orthogonal elbow (`|-` or `-|`) with a final stub shorter than `0.45 cm` (this crams/clips the arrowhead into the corner), and ensure downstream target pins sit strictly ahead (`x_target >= x_source + 0.45 cm`) of source pins so `-|` or `|-` elbows never form backward S-jogs into `sum` or block inputs. Shift downstream blocks right or tap points left whenever needed.
 
 2. **Zero Text-Symbol Collisions:**
    - Every text label placed inside a fixed-dimension stencil (`adc_se`, `dac_se`, `adc_diff`, `dac_diff`, `fir_block`, `lms_block`, `mux4to1`) MUST fit strictly inside the shape's flat interior with `>= 0.12 cm` padding on all sides—never touching or crossing a shape outline.
@@ -26,7 +26,7 @@ Use these layout and typography rules whenever generating or editing CircuiTikZ 
 
 5. **Uniform Junction Terminals & Differential Routing:**
    - Use a single, uniform terminal size (`terminal`, `1.6 pt`) at every multi-way branch, T-junction, and current-summing node—never mix `terminal_small` and `terminal_large` in the same schematic.
-   - Maintain a standardized `0.50 cm` (`±0.25 cm`) differential pin pitch across all differential blocks (`apf_block`, `diff_opamp`, `adc_diff`, `dac_diff`, `subadc`, `sw_open` pairs) so differential signals run as straight, parallel lines.
+   - Maintain a standardized `0.50 cm` (`±0.25 cm`) differential pin pitch across all differential blocks (`apf_block`, `diff_opamp`, `adc_diff`, `dac_diff`, `subadc`, `sw_open` pairs) and end-to-end switched-capacitor/analog chains feeding `diff_opamp` (`-inn`/`-inp` at `±0.25 cm`) so differential signals run as straight, parallel lines and virtual-ground T-junctions sit on straight horizontal wires.
    - Stagger horizontal tap points (`>= 0.35 cm` apart) whenever two differential wires drop vertically to a downstream block so vertical drops never merge or overlap.
    - Stagger multi-channel orthogonal routes into/out of `mux4to1` and `demux1to4` using their built-in staggered elbow coordinates (`-jog1`..`-jog4`, where inner channels `2,3` turn at `1.45 cm` from center and outer channels `1,4` turn at `1.05 cm` from center, maintaining `0.40 cm` vertical-track separation and `>= 0.60 cm` straight arrow approach with zero overlapping lines).
 
@@ -54,7 +54,7 @@ Use these layout and typography rules whenever generating or editing CircuiTikZ 
 11. **Transformed Stencils, Unambiguous Switch Labels & `ioport` Pin Attachment:**
     - Whenever applying `xscale=-1`, `yscale=-1`, or `rotate=...` to any `pic` stencil (`nmos`, `pmos`, `ioport`, `sw_open`, `res`), ALWAYS pass an empty label `{}` and place the label as a separate un-transformed `\node` using the exact same font/bold style (`\bfseries\boldmath`) as its un-mirrored pair.
     - On differential switches and bottom-branch reset switches, flip the lower switch vertically (`yscale=-1`) and place the clock label **below/outside the switch** so it never appears to label an adjacent capacitor or gate node.
-    - Attach wires to `ioport` strictly at its outer terminal (`-out` for inputs, `-in` for outputs)—never route a wire across the hollow `ioport` polygon body.
+    - Attach wires to `ioport` strictly at its circuit-facing border without crossing the hollow polygon body: for left-side inputs, wire from `-out` (pointed right tip); for right-side outputs, **never apply `xscale=-1`**—keep `ioport={}` unflipped, wire into `-in` (flat left edge), and place the label at `right=3pt` of `-out` (pointed right tip).
 
 12. **Background-First Draw Order (Z-Order):**
     - Always draw enclosing rectangles, dashed group panels, and filled boxes (`fill=white` or shaded regions) **before** drawing signal wires, terminals, and stencils so a filled panel never masks wires crossing its border.
